@@ -1,0 +1,41 @@
+from models import Competitor
+
+
+def build_search_export_payload(
+    record_id: str,
+    keyword: str,
+    saved_at: str,
+    competitors: list[Competitor],
+    input_mode: str = "keyword",
+    target_product: Competitor | None = None,
+) -> dict:
+    return {
+        "record_id": record_id,
+        "keyword": keyword,
+        "saved_at": saved_at,
+        "input_mode": input_mode,
+        "target_product": target_product.model_dump() if target_product else None,
+        "competitor_count": len(competitors),
+        "highlights": [
+            {
+                "id": competitor.id,
+                "title": competitor.title,
+                "price": competitor.price,
+                "rating": competitor.rating,
+                "review_count": competitor.review_count,
+                "top_features": competitor.features[:3],
+                "product_url": competitor.product_url,
+            }
+            for competitor in competitors
+        ],
+    }
+
+
+def build_copy_export_payload(record_id: str, keyword: str, generated_at: str, copy_payload: dict) -> dict:
+    return {
+        "record_id": record_id,
+        "keyword": keyword,
+        "generated_at": generated_at,
+        "mode": "template",
+        "copy": copy_payload,
+    }
