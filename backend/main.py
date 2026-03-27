@@ -1,32 +1,58 @@
 import os
 
-from fastapi import FastAPI, Request
+from dotenv import load_dotenv
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from dotenv import load_dotenv
 
 from exceptions import AppError
 from logging_config import configure_logging
-from models import CopyRequest, CopyResponse, CompetitorRequest, CompetitorResponse, ErrorResponse, HealthCheck
+from models import (
+    CompetitorRequest,
+    CompetitorResponse,
+    CopyRequest,
+    CopyResponse,
+    ErrorResponse,
+    HealthCheck,
+    HistoryRecordResponse,
+    ImageBriefRequest,
+    ImageBriefResponse,
+    SearchHistoryResponse,
+)
 from services.copy_service import generate_copy_response
+from services.history_service import get_history_record, get_search_history
+from services.image_brief_service import generate_image_brief_response
 from services.competitor_service import get_competitors_response
 
-# 加载环境变量
 load_dotenv()
 logger = configure_logging()
 
+
+def get_cors_origins() -> list[str]:
+    raw_value = os.getenv("CORS_ALLOW_ORIGINS", "*").strip()
+    if not raw_value or raw_value == "*":
+        return ["*"]
+
+    origins = []
+    for origin in raw_value.split(","):
+        normalized = origin.strip().rstrip("/")
+        if normalized:
+            origins.append(normalized)
+
+    return origins or ["*"]
+
+
 app = FastAPI(
     title="AmzFlow API",
-    description="竞品驱动的亚马逊电商内容自动化工具API",
-    version="0.1.0"
+    description="竞品驱动的亚马逊电商内容自动化工具 API",
+    version="0.2.0",
 )
 
-# 配置CORS中间件
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # 在生产环境中应限制为特定域名
-    allow_credentials=True,
+    allow_origins=get_cors_origins(),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -44,14 +70,14 @@ def build_error_response(status_code: int, code: str, message: str, details: dic
         },
     )
 
+
 @app.get("/", response_model=HealthCheck)
 async def root():
-    """根路径健康检查"""
     return HealthCheck()
+
 
 @app.get("/health", response_model=HealthCheck)
 async def health_check():
-    """健康检查端点"""
     return HealthCheck()
 
 
@@ -85,40 +111,54 @@ async def handle_unexpected_error(request: Request, exc: Exception):
 @app.post(
     "/api/competitors",
     response_model=CompetitorResponse,
-    responses={
-        404: {"model": ErrorResponse},
-        422: {"model": ErrorResponse},
-        500: {"model": ErrorResponse},
-        502: {"model": ErrorResponse},
-    },
+    responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}, 502: {"model": ErrorResponse}},
 )
 async def get_competitors(request: CompetitorRequest):
-    """
-    获取关键词的Top 3竞品数据
-    """
     return await get_competitors_response(request)
 
 
 @app.post(
     "/api/copy",
     response_model=CopyResponse,
-    responses={
-        404: {"model": ErrorResponse},
-        422: {"model": ErrorResponse},
-        500: {"model": ErrorResponse},
-    },
+    responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
 )
 async def generate_copy(request: CopyRequest):
-    """
-    基于已落盘的竞品记录生成规则版文案
-    """
     return generate_copy_response(request)
+
+
+@app.get(
+    "/api/history",
+    response_model=SearchHistoryResponse,
+    responses={500: {"model": ErrorResponse}},
+)
+async def list_history(limit: int = Query(default=12, ge=1, le=30)):
+    return get_search_history(limit=limit)
+
+
+@app.get(
+    "/api/history/{record_id}",
+    response_model=HistoryRecordResponse,
+    responses={404: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
+)
+async def get_history(record_id: str):
+    return get_history_record(record_id)
+
+
+@app.post(
+    "/api/image-brief",
+    response_model=ImageBriefResponse,
+    responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
+)
+async def generate_image_brief(request: ImageBriefRequest):
+    return generate_image_brief_response(request)
+
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(
         "main:app",
         host="0.0.0.0",
-        port=int(os.getenv("BACKEND_PORT", 8000)),
-        reload=True
+        port=int(os.getenv("PORT") or os.getenv("BACKEND_PORT", 8000)),
+        reload=True,
     )

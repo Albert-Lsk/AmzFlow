@@ -46,11 +46,13 @@ class TestCopyService(unittest.TestCase):
 
             self.assertEqual(response.copy_content.style, "conversion")
             self.assertEqual(response.copy_content.style_label, "转化优先")
-            self.assertEqual(len(response.copy_content.title_options), 3)
+            self.assertEqual(len(response.copy_content.title_options), 4)
             self.assertEqual(len(response.copy_content.bullets), 5)
             self.assertTrue(response.copy_content.amazon_title)
             self.assertTrue(response.copy_content.description_paragraph)
             self.assertTrue(response.copy_content.search_term_seeds)
+            self.assertTrue(response.copy_content.bullets[0].proof_hint)
+            self.assertTrue(response.copy_content.bullets[0].scenario)
             self.assertEqual(response.meta.output_file, f"data/outputs/{meta.record_id}-copy.json")
             self.assertEqual(response.meta.style, "conversion")
 
@@ -59,6 +61,7 @@ class TestCopyService(unittest.TestCase):
             payload = json.loads(copy_file.read_text(encoding="utf-8"))
             self.assertEqual(payload["record_id"], meta.record_id)
             self.assertEqual(payload["copy"]["style"], "conversion")
+            self.assertEqual(payload["source_listings_file"], meta.listings_file)
 
     def test_generate_copy_response_uses_target_product_for_asin_mode(self):
         target_product = Competitor(
@@ -97,9 +100,10 @@ class TestCopyService(unittest.TestCase):
             )
             response = generate_copy_response(CopyRequest(record_id=meta.record_id, style="balanced"), base_dir=Path(temp_dir))
 
-            self.assertEqual(response.copy_content.input_mode, "asin")
+            self.assertEqual(response.copy_content.input_mode, "asin_focus")
             self.assertIn("Rechargeable battery", " ".join(response.copy_content.title_options))
-            self.assertEqual(response.meta.input_mode, "asin")
+            self.assertIn("单品", " ".join(response.copy_content.differentiation_notes))
+            self.assertEqual(response.meta.input_mode, "asin_focus")
 
 
 if __name__ == "__main__":

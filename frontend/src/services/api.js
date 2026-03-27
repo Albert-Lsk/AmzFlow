@@ -33,6 +33,38 @@ export async function generateRuleCopy(recordId, style = "balanced") {
   }
 }
 
+export async function fetchSearchHistory(limit = 12) {
+  try {
+    const response = await apiClient.get("/api/history", {
+      params: { limit },
+    });
+
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchHistoryRecord(recordId) {
+  try {
+    const response = await apiClient.get(`/api/history/${recordId}`);
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function generateImageBrief(recordId) {
+  try {
+    const response = await apiClient.post("/api/image-brief", {
+      record_id: recordId,
+    });
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
 function normalizeApiError(error) {
   if (error.response?.data?.error) {
     const { code, message, details = {} } = error.response.data.error;
