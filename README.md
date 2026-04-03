@@ -109,7 +109,7 @@ npm install
 
 - 后端：Render `Web Service`
 - 前端：Render `Static Site`
-- 蓝图文件：[`render.yaml`](/home/alskai/AmzFlow/render.yaml)
+- 蓝图文件：[`render.yaml`](/home/alskai/workspace/AmzFlow/render.yaml)
 
 部署步骤和环境变量说明见 [docs/deploy/render.md](docs/deploy/render.md)。
 

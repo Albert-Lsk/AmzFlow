@@ -4,7 +4,7 @@
 
 - 后端部署为 Render `Web Service`
 - 前端部署为 Render `Static Site`
-- 仓库根目录的 [`render.yaml`](/home/alskai/AmzFlow/render.yaml) 负责把两项服务一起创建出来
+- 仓库根目录的 [`render.yaml`](/home/alskai/workspace/AmzFlow/render.yaml) 负责把两项服务一起创建出来
 
 ## 为什么选这条路
 
@@ -72,7 +72,7 @@ CORS_ALLOW_ORIGINS=https://amzflow-web.onrender.com
 
 ## Blueprint 内容概览
 
-当前 [`render.yaml`](/home/alskai/AmzFlow/render.yaml) 做了这些事：
+当前 [`render.yaml`](/home/alskai/workspace/AmzFlow/render.yaml) 做了这些事：
 
 - `amzflow-api`
   - `rootDir=backend`
